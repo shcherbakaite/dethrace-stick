@@ -293,6 +293,18 @@ int Harness_Init(int* argc, char* argv[]) {
     // Disable verbose logging
     harness_game_config.verbose = 0;
 
+    // Manual gearbox mod
+    harness_game_config.gearbox_enabled = 1;
+    harness_game_config.gearbox_synchros = 1;
+    harness_game_config.gearbox_auto_clutch = 1;
+    harness_game_config.gearbox_gauge = 1;
+    harness_game_config.gearbox_animation = 1;
+    harness_game_config.gearbox_gate = 1;
+    harness_game_config.gearbox_animation_stay = 1.0f;
+    harness_game_config.gearbox_rumble = 1;
+    harness_game_config.gearbox_damage = 5;
+    harness_game_config.gearbox_rev_float = 1000.0f;
+
     // install signal handler
     harness_game_config.install_signalhandler = 1;
 
@@ -440,6 +452,15 @@ int Harness_ProcessCommandLine(int* argc, char* argv[]) {
                 safe_strcpy(harness_game_config.network_adapter_name, argv[i + 1]);
                 consumed = 2;
             }
+        } else if (strcasecmp(argv[i], "--no-gearbox") == 0) {
+            harness_game_config.gearbox_enabled = 0;
+            consumed = 1;
+        } else if (strcasecmp(argv[i], "--no-synchros") == 0) {
+            harness_game_config.gearbox_synchros = 0;
+            consumed = 1;
+        } else if (strcasecmp(argv[i], "--manual-clutch") == 0) {
+            harness_game_config.gearbox_auto_clutch = 0;
+            consumed = 1;
         } else if (strcasecmp(argv[i], "--platform") == 0) {
             if (i < *argc + 1) {
                 safe_strcpy(harness_game_config.platform_name, argv[i + 1]);
@@ -516,6 +537,30 @@ static int Harness_Ini_Callback(void* user, const char* section, const char* nam
     } else if (MATCH("Sound", "VolumeMultiplier")) {
         f = atof(value);
         harness_game_config.volume_multiplier = f;
+    }
+
+    else if (MATCH("Gearbox", "Enabled")) {
+        harness_game_config.gearbox_enabled = (value[0] == '1');
+    } else if (MATCH("Gearbox", "Synchros")) {
+        harness_game_config.gearbox_synchros = (value[0] == '1');
+    } else if (MATCH("Gearbox", "AutoClutch")) {
+        harness_game_config.gearbox_auto_clutch = (value[0] == '1');
+    } else if (MATCH("Gearbox", "Gauge")) {
+        harness_game_config.gearbox_gauge = (value[0] == '1');
+    } else if (MATCH("Gearbox", "AnimationStay")) {
+        harness_game_config.gearbox_animation_stay = atof(value);
+    } else if (MATCH("Gearbox", "Gate")) {
+        harness_game_config.gearbox_gate = (value[0] == '1');
+    } else if (MATCH("Gearbox", "Animation")) {
+        i = atoi(value);
+        harness_game_config.gearbox_animation = i < 0 || i > 4 ? 1 : i;
+    } else if (MATCH("Gearbox", "Rumble")) {
+        harness_game_config.gearbox_rumble = (value[0] == '1');
+    } else if (MATCH("Gearbox", "GrindDamage")) {
+        harness_game_config.gearbox_damage = atoi(value);
+    } else if (MATCH("Gearbox", "RevFloat")) {
+        f = atof(value);
+        harness_game_config.gearbox_rev_float = f < 50.0f ? 50.0f : (f > 5000.0f ? 5000.0f : f);
     }
 
     else if (MATCH("Network", "AdapterName")) {

@@ -137,6 +137,9 @@ target_sources(dethrace PRIVATE
     common/finteray.h
     common/flicplay.c
     common/flicplay.h
+    common/gearbox.c
+    common/gearbox.h
+    common/gearbox_view.c
     common/globvars.c
     common/globvars.h
     common/globvrbm.c

@@ -9,6 +9,7 @@
 #include "errors.h"
 #include "finteray.h"
 #include "flicplay.h"
+#include "gearbox.h"
 #include "globvars.h"
 #include "globvrbm.h"
 #include "globvrpb.h"
@@ -2200,12 +2201,14 @@ void RenderAFrame(int pDepth_mask_on) {
 #endif
         DimAFewBits();
         DoDamageScreen(the_time);
+        GearboxDrawView(&gProgram_state.current_car); // before the headups, so messages stay on top
         if (!gAction_replay_mode || gAR_fudge_headups) {
             DoPratcam(the_time);
             DoHeadups(the_time);
         }
         DoInstruments(the_time);
         DoSteeringWheel(the_time);
+        GearboxDrawGauge(&gProgram_state.current_car);
         if (!gAction_replay_mode || gAR_fudge_headups) {
             DrawPowerups(the_time);
         }

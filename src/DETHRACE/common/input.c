@@ -2,6 +2,7 @@
 
 #include "brender.h"
 #include "errors.h"
+#include "gearbox.h"
 #include "globvars.h"
 #include "grafdata.h"
 #include "graphics.h"
@@ -339,6 +340,9 @@ int KeyIsDown(int pKey_index) {
         }
         return 0;
     } else {
+        if (GearboxClaimsKey(gKey_mapping[pKey_index])) {
+            return 0;
+        }
         return gKey_array[gKey_mapping[pKey_index]];
     }
 }

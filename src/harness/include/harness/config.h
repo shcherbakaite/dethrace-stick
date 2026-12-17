@@ -54,6 +54,18 @@ typedef struct tHarness_game_config {
     int gore_check;
     int sound_options;
 
+    // Manual gearbox mod
+    int gearbox_enabled;
+    int gearbox_synchros;
+    int gearbox_auto_clutch;
+    int gearbox_gauge;
+    int gearbox_gate;
+    float gearbox_animation_stay; // seconds after a shift, below 0 for always
+    int gearbox_animation; // 0 off, 1 close-up on shifts, 2 whole gearbox on shifts, 3 close-up always, 4 whole gearbox always
+    int gearbox_rumble;
+    int gearbox_damage;
+    float gearbox_rev_float;
+
     int verbose;
     int opengl_3dfx_mode;
     int game_completed;

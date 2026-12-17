@@ -261,6 +261,11 @@ static void SDL2_Harness_CreateWindow(const char* title, int width, int height, 
         LOG_PANIC2("SDL_INIT_VIDEO error: %s", SDL2_GetError());
     }
 
+    // A missing controller subsystem is no reason to stop
+    if (SDL2_InitSubSystem(SDL_INIT_GAMECONTROLLER) != 0) {
+        LOG_WARN2("No game controller support: %s", SDL2_GetError());
+    }
+
     extra_window_flags = SDL_WINDOW_RESIZABLE;
     if (harness_game_config.start_full_screen) {
         extra_window_flags |= SDL_WINDOW_FULLSCREEN_DESKTOP;
@@ -379,6 +384,70 @@ static void SDL2_Harness_GetViewport(int* x, int* y, float* width_multipler, flo
     *height_multiplier = viewport.scale_y;
 }
 
+static SDL_GameController* gamepad;
+
+// Keeps hold of the first controller, and looks for one once a second when there is none
+static int SDL2_Harness_GetGamepad(tHarness_gamepad* pad) {
+    static Uint32 last_look;
+    static int looked;
+    Uint32 now;
+
+    if (gamepad != NULL && !SDL2_GameControllerGetAttached(gamepad)) {
+        SDL2_GameControllerClose(gamepad);
+        gamepad = NULL;
+    }
+    if (gamepad == NULL) {
+        now = (Uint32)SDL2_GetTicks();
+        if (looked && now - last_look < 1000) {
+            return 0;
+        }
+        looked = 1;
+        last_look = now;
+        for (int i = 0; i < SDL2_NumJoysticks() && gamepad == NULL; i++) {
+            if (SDL2_IsGameController(i)) {
+                gamepad = SDL2_GameControllerOpen(i);
+            }
+        }
+        if (gamepad == NULL) {
+            return 0;
+        }
+        LOG_INFO2("Controller: %s", SDL2_GameControllerName(gamepad));
+    }
+#define AXIS(A) (SDL2_GameControllerGetAxis(gamepad, SDL_CONTROLLER_AXIS_##A) / 32767.0f)
+#define BUTTON(B) SDL2_GameControllerGetButton(gamepad, SDL_CONTROLLER_BUTTON_##B)
+    pad->left_x = AXIS(LEFTX);
+    pad->left_y = AXIS(LEFTY);
+    pad->right_x = AXIS(RIGHTX);
+    pad->right_y = AXIS(RIGHTY);
+    pad->left_trigger = AXIS(TRIGGERLEFT);
+    pad->right_trigger = AXIS(TRIGGERRIGHT);
+    pad->buttons = 0;
+    if (BUTTON(A)) {
+        pad->buttons |= eHarness_pad_south;
+    }
+    if (BUTTON(Y)) {
+        pad->buttons |= eHarness_pad_north;
+    }
+    if (BUTTON(LEFTSHOULDER)) {
+        pad->buttons |= eHarness_pad_shoulder_left;
+    }
+    if (BUTTON(DPAD_UP) || BUTTON(DPAD_DOWN) || BUTTON(DPAD_LEFT) || BUTTON(DPAD_RIGHT)) {
+        pad->buttons |= eHarness_pad_dpad;
+    }
+    if (BUTTON(RIGHTSTICK)) {
+        pad->buttons |= eHarness_pad_stick_right;
+    }
+#undef AXIS
+#undef BUTTON
+    return 1;
+}
+
+static void SDL2_Harness_RumbleGamepad(float low, float high, br_uint_32 milliseconds) {
+    if (gamepad != NULL) {
+        SDL2_GameControllerRumble(gamepad, (Uint16)(low * 65535.0f), (Uint16)(high * 65535.0f), milliseconds);
+    }
+}
+
 static int SDL2_Harness_Platform_Init(tHarness_platform* platform) {
     if (SDL2_LoadSymbols() != 0) {
         return 1;
@@ -400,6 +469,8 @@ static int SDL2_Harness_Platform_Init(tHarness_platform* platform) {
     platform->PaletteChanged = SDL2_Harness_PaletteChanged;
     platform->GL_GetProcAddress = SDL2_GL_GetProcAddress;
     platform->GetViewport = SDL2_Harness_GetViewport;
+    platform->GetGamepad = SDL2_Harness_GetGamepad;
+    platform->RumbleGamepad = SDL2_Harness_RumbleGamepad;
     return 0;
 };
 

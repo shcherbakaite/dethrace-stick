@@ -9,6 +9,7 @@
 #include "crush.h"
 #include "displays.h"
 #include "finteray.h"
+#include "gearbox.h"
 #include "globvars.h"
 #include "globvrkm.h"
 #include "globvrme.h"
@@ -1583,9 +1584,15 @@ void MoveAndCollideCar(tCar_spec* car, br_scalar dt) {
     }
     MungeSpecialVolume(car_info);
     if (car->driver >= 3) {
-        CalcEngineForce(car, dt);
-        CalcForce(car, dt);
-        DoRevs(car, dt);
+        if (GearboxActive(car)) {
+            GearboxCalcEngineForce(car, dt);
+            CalcForce(car, dt);
+            GearboxDoRevs(car, dt);
+        } else {
+            CalcEngineForce(car, dt);
+            CalcForce(car, dt);
+            DoRevs(car, dt);
+        }
     } else {
         CalcForce(car, dt);
     }
@@ -2410,7 +2417,9 @@ void CalcForce(tCar_spec* c, br_scalar dt) {
             ts2 = ts2 * (max_retardation / ts4);
             front_retardation = front_retardation * (max_retardation / ts4);
         }
-        if ((max_retardation * (ts2 + ts3)) < 0.0f) {
+        // The original compares against the unscaled front force, which pushes the wrong way when rolling
+        // backwards. Its automatic gearbox never brakes in reverse down to a standstill, a manual one does.
+        if ((max_retardation * (ts2 + (GearboxActive(c) ? front_retardation : ts3))) < 0.0f) {
             ts2 = -ts2;
             front_retardation = -front_retardation;
         }
@@ -2419,7 +2428,9 @@ void CalcForce(tCar_spec* c, br_scalar dt) {
         if (c->keys.brake && c->damage_units[eDamage_lr_brake].damage_level < HANDBRAKE_FAIL_DAMAGE
             && c->damage_units[eDamage_rr_brake].damage_level < HANDBRAKE_FAIL_DAMAGE) {
             fbk += -max_retardation;
-            c->gear = 0;
+            if (!GearboxActive(c)) {
+                c->gear = 0;
+            }
         }
         fbk = fbk / c->friction_elipticity;
         modf = BR_LENGTH2(fbi, fbk) / 2;
@@ -4509,7 +4520,9 @@ void MungeCarGraphics(tU32 pFrame_period) {
             ControlBoundFunkGroovePlus(the_car->non_driven_wheels_spin_ref_3, wheel_speed);
             ControlBoundFunkGroovePlus(the_car->non_driven_wheels_spin_ref_4, wheel_speed);
             if (the_car->driver >= eDriver_net_human) {
-                if (the_car->gear) {
+                if (GearboxActive(the_car) && !gAction_replay_mode) {
+                    wheel_speed = -(GearboxWheelSpeed(the_car) / 6900.f / the_car->driven_wheels_circum * (double)gFrame_period);
+                } else if (the_car->gear) {
                     wheel_speed = -(the_car->revs
                         * the_car->speed_revs_ratio
                         / 6900.f

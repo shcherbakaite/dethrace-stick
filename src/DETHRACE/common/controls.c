@@ -9,6 +9,7 @@
 #include "displays.h"
 #include "finteray.h"
 #include "flicplay.h"
+#include "gearbox.h"
 #include "globvars.h"
 #include "globvrkm.h"
 #include "globvrpb.h"
@@ -1856,6 +1857,9 @@ void FlipUpCar(tCar_spec* car) {
     }
     car->revs = 0.0;
     car->gear = 0;
+    if (GearboxActive(car)) {
+        GearboxReset(car);
+    }
     car->auto_special_volume = 0;
     if (car->driver == eDriver_local_human) {
         InitialiseExternalCamera();
@@ -2010,7 +2014,7 @@ void PollCarControls(tU32 pTime_difference) {
             keys.change_down = 1;
             c->just_changed_gear = 1;
             if (!keys.acc && joystick.acc <= 32000) {
-                if (c->gear > 1 && !c->keys.change_down) {
+                if (c->gear > 1 && !c->keys.change_down && !GearboxActive(c)) {
                     --c->gear;
                 } else {
                 }
@@ -2034,6 +2038,7 @@ void PollCarControls(tU32 pTime_difference) {
                 keys.horn = 1;
             }
         }
+        GearboxPollControls(c, &keys, &joystick, pTime_difference);
         c->keys = keys;
         c->joystick = joystick;
     }

@@ -9,6 +9,21 @@ typedef enum tHarness_window_type {
     eWindow_type_opengl = 1,
 } tHarness_window_type;
 
+enum {
+    eHarness_pad_south = 0x1,
+    eHarness_pad_north = 0x2,
+    eHarness_pad_shoulder_left = 0x4,
+    eHarness_pad_dpad = 0x8, // any direction
+    eHarness_pad_stick_right = 0x10,
+};
+
+// State of the first connected game controller
+typedef struct tHarness_gamepad {
+    float left_x, left_y, right_x, right_y; // -1 to 1, y points down
+    float left_trigger, right_trigger;      // 0 to 1
+    unsigned buttons;
+} tHarness_gamepad;
+
 // Platform implementation functions
 typedef struct tHarness_platform {
     // Render a fullscreen quad using the specified pixel data
@@ -45,6 +60,10 @@ typedef struct tHarness_platform {
     void (*PaletteChanged)(br_colour entries[256]);
     // If this platform supports OpenGL
     void* (*GL_GetProcAddress)(const char* name);
+    // Optional, may be NULL. Returns 0 if there is no controller
+    int (*GetGamepad)(tHarness_gamepad* pad);
+    // Optional, may be NULL. Strengths are 0 to 1
+    void (*RumbleGamepad)(float low, float high, br_uint_32 milliseconds);
     void (*GetViewport)(int* x, int* y, float* width_multiplier, float* height_multiplier);
 
 } tHarness_platform;
