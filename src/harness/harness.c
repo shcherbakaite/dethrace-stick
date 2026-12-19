@@ -303,7 +303,7 @@ int Harness_Init(int* argc, char* argv[]) {
     harness_game_config.gearbox_animation_stay = 1.0f;
     harness_game_config.gearbox_rumble = 1;
     harness_game_config.gearbox_damage = 5;
-    harness_game_config.gearbox_rev_float = 1000.0f;
+    harness_game_config.gearbox_rev_float = 2000.0f;
 
     // install signal handler
     harness_game_config.install_signalhandler = 1;

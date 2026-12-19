@@ -72,8 +72,9 @@ Gate = 1
 Rumble = 1
 ; Damage each time the teeth are refused. 0 turns it off, otherwise use 5 or more. Grinding stops at 60% damage
 GrindDamage = 5
-; How fast the free engine loses revs, in rpm per second, 50 to 5000
-RevFloat = 1000
+; How fast the free engine loses revs at 3000 rpm, in rpm per second, 50 to 5000. 2000 is a typical street car,
+; 3500 or more a light race engine. It drops faster at high revs and slower near idle
+RevFloat = 2000
 ```
 
 Command line: `--no-gearbox`, `--no-synchros`, `--manual-clutch`.

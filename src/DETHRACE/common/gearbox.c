@@ -526,8 +526,9 @@ static float EngineTorque(tCar_spec* c, float pThrottle, int pFree) {
     }
     if (pThrottle <= 0.0f) {
         if (pFree) {
-            // rev float: how fast a free engine drops, in rpm per second
-            return -harness_game_config.gearbox_rev_float * ENGINE_INERTIA;
+            // rev float: how fast a free engine drops, in rpm per second, set at 3000 rpm. Friction and pumping
+            // grow with speed, so a street engine falls about twice as fast from 6000 and half as fast near idle
+            return -harness_game_config.gearbox_rev_float * (0.4f + 0.6f * powf(c->revs / 3000.0f, 1.5f)) * ENGINE_INERTIA;
         }
         return -friction;
     }

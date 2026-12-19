@@ -199,7 +199,7 @@ int main(int argc, char** argv) {
     harness_game_config.gearbox_gauge = 1;
     harness_game_config.gearbox_rumble = 1;
     harness_game_config.gearbox_damage = 5;
-    harness_game_config.gearbox_rev_float = 1000;
+    harness_game_config.gearbox_rev_float = 2000;
 
     printf("Against the original automatic\n");
     Race("original", 0);
